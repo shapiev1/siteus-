@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Poll Experience</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+body{
+margin:0; padding:0;
+background: radial-gradient(circle at 50% 50%, #0a0a0f 0%, #1c1c2e 100%);
+font-family: 'Orbitron', sans-serif;
+display:flex; justify-content:center; align-items:center;
+height:100vh; overflow:hidden; color:#fff;
+}
+
+.container{
+width:90%; max-width:800px;
+background: rgba(10,10,20,0.9);
+border-radius:30px;
+padding:50px;
+box-shadow:0 0 80px rgba(0,150,255,0.3);
+backdrop-filter: blur(20px);
+display:flex; flex-direction:column;
+align-items:center;
+animation: slideFade 1.2s ease forwards;
+}
+
+@keyframes slideFade{
+0%{opacity:0; transform: translateY(-60px);}
+100%{opacity:1; transform: translateY(0);}
+}
+
+.question{
+font-size:32px; font-weight:700;
+margin-bottom:50px;
+text-align:center; line-height:1.4;
+text-shadow: 0 0 15px #00f0ff, 0 0 30px #5b7cff;
+}
+
+.option{
+width:100%; margin-bottom:40px; cursor:pointer; position:relative;
+transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.option:hover{
+transform: scale(1.03);
+box-shadow:0 0 25px #00f0ff, 0 0 45px #5b7cff inset;
+}
+
+.row{
+display:flex; justify-content:space-between; font-size:20px;
+margin-bottom:12px; text-shadow:0 0 10px #00f0ff;
+}
+
+.bar{
+height:25px; background: rgba(255,255,255,0.08);
+border-radius:15px; overflow:hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+}
+
+.fill{
+height:100%; width:0%; border-radius:15px;
+background: linear-gradient(90deg,#00f0ff,#5b7cff,#a0fffe);
+transition: width 1s ease;
+box-shadow:0 0 25px #00f0ff,0 0 40px #5b7cff;
+}
+
+.fill.selected{
+animation: glow 1s infinite alternate;
+}
+
+@keyframes glow{
+0%{box-shadow:0 0 25px #00f0ff,0 0 40px #5b7cff;}
+100%{box-shadow:0 0 45px #00f0ff,0 0 60px #5b7cff;}
+}
+
+.total{
+margin-top:50px; font-size:18px; text-align:center; color:#a0ffff;
+text-shadow:0 0 10px #00f0ff;
+}
+
+.particle{
+position:absolute; width:10px; height:10px; border-radius:50%;
+background:#00ffe0; opacity:0.9; animation:particleAnim 0.7s forwards;
+}
+@keyframes particleAnim{
+0%{transform:translateY(0) scale(1); opacity:1;}
+100%{transform:translateY(-80px) scale(0.3); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="question">
+Ну чё в итоге, Урминцы, выдвигаем Мухаммада? Он из этого урма сделает Нью-Йорк.
+</div>
+
+<div class="option" onclick="vote(1,event)">
+<div class="row"><span>Да, газ.</span><span id="p1">0%</span></div>
+<div class="bar"><div id="b1" class="fill"></div></div>
+</div>
+
+<div class="option" onclick="vote(2,event)">
+<div class="row"><span>Может Башира лучше?</span><span id="p2">0%</span></div>
+<div class="bar"><div id="b2" class="fill"></div></div>
+</div>
+
+<div class="option" onclick="vote(3,event)">
+<div class="row"><span>Давайте да Шейх-Мухаммада уже выдвинем.</span><span id="p3">0%</span></div>
+<div class="bar"><div id="b3" class="fill"></div></div>
+</div>
+
+<div class="total">Проголосовало: <span id="total">0</span></div>
+</div>
+
+<script>
+let votes = JSON.parse(localStorage.getItem("votes")) || [0,0,0];
+
+function createParticle(x,y){
+    let p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = x+'px';
+    p.style.top = y+'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),700);
+}
+
+function vote(i,e){
+    votes[i-1]++;
+    localStorage.setItem("votes",JSON.stringify(votes));
+    update();
+    // Эффекты частиц
+    for(let j=0;j<12;j++){
+        createParticle(e.clientX + Math.random()*30-15, e.clientY + Math.random()*30-15);
+    }
+    // Свечение выбранного варианта
+    document.getElementById("b"+i).classList.add("selected");
+    setTimeout(()=>document.getElementById("b"+i).classList.remove("selected"),1000);
+}
+
+function update(){
+    let total = votes.reduce((a,b)=>a+b,0);
+    document.getElementById("total").innerText = total;
+    let p = votes.map(v=>total?Math.round(v/total*100):0);
+    for(let i=0;i<3;i++){
+        document.getElementById("p"+(i+1)).innerText = p[i]+"%";
+        document.getElementById("b"+(i+1)).style.width = p[i]+"%";
+    }
+}
+
+update();
+</script>
+
+</body>
+</html>
